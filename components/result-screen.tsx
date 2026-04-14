@@ -15,69 +15,78 @@ const ANIM_CONFIGS: Record<
 > = {
   poke: {
     sender: {
-      x: [0, 35, 0],
-      transition: { repeat: Infinity, duration: 0.7, ease: "easeInOut" },
+      x: [0, 45, 0],
+      rotate: [0, 10, 0],
+      transition: { repeat: Infinity, duration: 1.2, ease: "backOut" },
     },
     target: {
-      x: [0, 12, 0],
-      rotate: [0, 6, 0],
+      x: [0, 25, 0],
+      rotate: [0, 12, -4, 0],
       transition: {
         repeat: Infinity,
-        duration: 0.7,
+        duration: 1.2,
         ease: "easeInOut",
-        delay: 0.18,
+        delay: 0.15,
       },
     },
-    gap: 40,
+    gap: 30,
   },
   hug: {
     sender: {
-      x: [0, 45, 45],
-      rotate: [0, -5, -5],
-      transition: { duration: 1.2, ease: "easeOut" },
+      x: [0, 45, 45, 0],
+      rotate: [0, 10, 10, 0],
+      scaleY: [1, 0.95, 0.95, 1],
+      transition: { repeat: Infinity, duration: 2.5, ease: "easeInOut" },
     },
     target: {
-      x: [0, -45, -45],
-      rotate: [0, 5, 5],
-      transition: { duration: 1.2, ease: "easeOut" },
+      x: [0, -45, -45, 0],
+      rotate: [0, -10, -10, 0],
+      scaleY: [1, 0.95, 0.95, 1],
+      transition: { repeat: Infinity, duration: 2.5, ease: "easeInOut" },
     },
     gap: 100,
   },
   "hold-hands": {
     sender: {
       x: 25,
-      y: [0, -6, 0],
+      y: [0, -15, 0, -15, 0],
+      rotate: [0, -5, 5, -5, 0],
       transition: {
         x: { duration: 0.6, ease: "easeOut" },
-        y: { repeat: Infinity, duration: 1.8, ease: "easeInOut" },
+        y: { repeat: Infinity, duration: 1.5, ease: "easeInOut" },
+        rotate: { repeat: Infinity, duration: 1.5, ease: "easeInOut" },
       },
     },
     target: {
       x: -25,
-      y: [0, -6, 0],
+      y: [0, -15, 0, -15, 0],
+      rotate: [0, 5, -5, 5, 0],
       transition: {
         x: { duration: 0.6, ease: "easeOut" },
-        y: {
-          repeat: Infinity,
-          duration: 1.8,
-          ease: "easeInOut",
-          delay: 0.4,
-        },
+        y: { repeat: Infinity, duration: 1.5, ease: "easeInOut", delay: 0.2 },
+        rotate: { repeat: Infinity, duration: 1.5, ease: "easeInOut", delay: 0.2 },
       },
     },
     gap: 100,
   },
   chase: {
     sender: {
-      x: [0, 80, 0, -80, 0],
-      transition: { repeat: Infinity, duration: 2.2, ease: "linear" },
+      x: [-120, 150],
+      y: [0, -15, 0, -15, 0],
+      transition: { 
+        x: { repeat: Infinity, duration: 1.5, ease: "linear" },
+        y: { repeat: Infinity, duration: 0.3 }
+      },
     },
     target: {
-      x: [40, 120, 40, -40, 40],
-      rotate: [0, 0, 0, -10, 0],
-      transition: { repeat: Infinity, duration: 2.2, ease: "linear" },
+      x: [-40, 230],
+      y: [0, -15, 0, -15, 0],
+      transition: { 
+        x: { repeat: Infinity, duration: 1.5, ease: "linear" },
+        y: { repeat: Infinity, duration: 0.3 }
+      },
     },
-    gap: 20,
+    gap: 0,
   },
   fling: {
     // Sender stays planted, leans into the throw
@@ -97,20 +106,22 @@ const ANIM_CONFIGS: Record<
   },
   headpat: {
     sender: {
-      y: [0, -12, 0],
-      transition: { repeat: Infinity, duration: 0.6, ease: "easeInOut" },
+      x: [0, 15, 15, 0],
+      y: [0, -20, -20, 0],
+      rotate: [0, 15, 15, 0],
+      transition: { repeat: Infinity, duration: 2, ease: "easeInOut" },
     },
     target: {
-      scaleY: [1, 0.92, 1],
-      y: [0, 5, 0],
+      scaleY: [1, 0.82, 0.82, 1],
+      y: [0, 14, 14, 0],
       transition: {
         repeat: Infinity,
-        duration: 0.6,
+        duration: 2,
         ease: "easeInOut",
-        delay: 0.08,
+        delay: 0.15,
       },
     },
-    gap: 10,
+    gap: 40,
   },
 }
 
@@ -180,7 +191,7 @@ export function ResultScreen({ config, attempts }: Props) {
           ? "First try? No way..."
           : attempts === 1
             ? "Only took 1 attempt!"
-            : `It took them ${attempts} attempts`}
+            : `It took you ${attempts} attempts`}
       </motion.p>
 
       {/* Character animation scene */}

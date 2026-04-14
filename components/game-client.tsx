@@ -120,13 +120,22 @@ export function GameClient() {
       {/* Attempt counter */}
       {attempts > 0 && (
         <motion.div
-          className="fixed bottom-6 left-0 right-0 text-center"
+          className="fixed bottom-6 left-0 right-0 text-center flex flex-col items-center gap-1.5 px-4"
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
         >
           <span className="text-zinc-600 text-xs font-mono tracking-wider">
             ATTEMPTS: {attempts}
           </span>
+          {attempts >= 5 && (
+            <motion.span
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              className="text-zinc-500 text-xs"
+            >
+              (Psst... have you tried clicking the other button?)
+            </motion.span>
+          )}
         </motion.div>
       )}
     </div>

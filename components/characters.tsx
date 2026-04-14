@@ -1,9 +1,78 @@
+import { motion, type TargetAndTransition } from "framer-motion"
+
 interface CharProps {
   className?: string
   style?: React.CSSProperties
+  anim?: string
+  role?: "sender" | "target"
 }
 
-export function MaleCharacter({ className = "", style }: CharProps) {
+function getLimbAnim(
+  anim?: string,
+  role?: "sender" | "target",
+  limb?: "leftArm" | "rightArm" | "leftLeg" | "rightLeg"
+): TargetAndTransition {
+  if (!anim || !role || !limb) return {}
+
+  const isLeft = limb.includes("left")
+  const fastRun = { rotate: isLeft ? [0, 30, -30, 0] : [0, -30, 30, 0], transition: { repeat: Infinity, duration: 0.4 } }
+  const run = { rotate: isLeft ? [0, 20, -20, 0] : [0, -20, 20, 0], transition: { repeat: Infinity, duration: 0.6 } }
+  const flail = { rotate: [0, 100, -20, 100, 0], transition: { repeat: Infinity, duration: 0.5 } }
+  const idle = { rotate: [0, 5, -5, 0], transition: { repeat: Infinity, duration: 2 } }
+
+  if (anim === "chase") {
+    return fastRun
+  }
+
+  if (anim === "hug") {
+    if (limb === "leftArm") return { rotate: 50, transition: { duration: 1 } }
+    if (limb === "rightArm") return { rotate: -50, transition: { duration: 1 } }
+    return run
+  }
+
+  if (anim === "poke") {
+    if (role === "sender" && limb === "rightArm") {
+      return { rotate: [0, -60, 0], transition: { repeat: Infinity, duration: 1.2, ease: "backOut" } }
+    }
+    if (role === "target" && limb === "leftArm") return { rotate: 30, transition: { duration: 0.3 } }
+    if (role === "target" && limb === "rightArm") return { rotate: -30, transition: { duration: 0.3 } }
+    return idle
+  }
+
+  if (anim === "hold-hands") {
+    if (role === "sender" && limb === "rightArm") return { rotate: -50, transition: { duration: 0.5 } }
+    if (role === "target" && limb === "leftArm") return { rotate: 50, transition: { duration: 0.5 } }
+    if (limb.includes("Leg")) return { rotate: isLeft ? [0, 5, -5, 0] : [0, -5, 5, 0], transition: { repeat: Infinity, duration: 1.5 } }
+    return idle
+  }
+
+  if (anim === "fling") {
+    if (role === "target") {
+      return flail
+    } else {
+      if (limb === "rightArm") return { rotate: [0, -90, -40, -90, 0], transition: { repeat: Infinity, duration: 1.6 } }
+      if (limb === "leftArm") return { rotate: [0, 40, 10, 40, 0], transition: { repeat: Infinity, duration: 1.6 } }
+      return idle
+    }
+  }
+
+  if (anim === "headpat") {
+    if (role === "sender" && limb === "rightArm") {
+      return { rotate: [0, -50, -35, 0], transition: { repeat: Infinity, duration: 2, ease: "easeInOut" } }
+    }
+    if (role === "target" && limb === "leftArm") return { rotate: -15, transition: { duration: 0.3 } }
+    if (role === "target" && limb === "rightArm") return { rotate: 15, transition: { duration: 0.3 } }
+    return idle
+  }
+
+  return idle
+}
+
+export function MaleCharacter({ className = "", style, anim, role }: CharProps) {
+  const leftArmAnim = getLimbAnim(anim, role, "leftArm")
+  const rightArmAnim = getLimbAnim(anim, role, "rightArm")
+  const leftLegAnim = getLimbAnim(anim, role, "leftLeg")
+  const rightLegAnim = getLimbAnim(anim, role, "rightLeg")
   return (
     <svg
       viewBox="0 0 100 180"
@@ -47,25 +116,38 @@ export function MaleCharacter({ className = "", style }: CharProps) {
       {/* T-shirt hint */}
       <rect x="38" y="74" width="24" height="20" rx="4" fill="#4F8EF7" stroke="#333" strokeWidth="1.5" />
 
-      {/* Arms */}
-      <line x1="38" y1="78" x2="15" y2="105" stroke="#333" strokeWidth="3" strokeLinecap="round" />
-      <line x1="62" y1="78" x2="85" y2="105" stroke="#333" strokeWidth="3" strokeLinecap="round" />
-      {/* Hands */}
-      <circle cx="13" cy="107" r="4" fill="#FFD93D" stroke="#333" strokeWidth="1.5" />
-      <circle cx="87" cy="107" r="4" fill="#FFD93D" stroke="#333" strokeWidth="1.5" />
+      {/* Left Arm */}
+      <motion.g style={{ originX: "38px", originY: "78px" }} animate={leftArmAnim}>
+        <line x1="38" y1="78" x2="15" y2="105" stroke="#333" strokeWidth="3" strokeLinecap="round" />
+        <circle cx="13" cy="107" r="4" fill="#FFD93D" stroke="#333" strokeWidth="1.5" />
+      </motion.g>
 
-      {/* Legs */}
-      <line x1="50" y1="120" x2="32" y2="158" stroke="#333" strokeWidth="3" strokeLinecap="round" />
-      <line x1="50" y1="120" x2="68" y2="158" stroke="#333" strokeWidth="3" strokeLinecap="round" />
+      {/* Right Arm */}
+      <motion.g style={{ originX: "62px", originY: "78px" }} animate={rightArmAnim}>
+        <line x1="62" y1="78" x2="85" y2="105" stroke="#333" strokeWidth="3" strokeLinecap="round" />
+        <circle cx="87" cy="107" r="4" fill="#FFD93D" stroke="#333" strokeWidth="1.5" />
+      </motion.g>
 
-      {/* Shoes */}
-      <ellipse cx="29" cy="162" rx="11" ry="6" fill="#333" />
-      <ellipse cx="71" cy="162" rx="11" ry="6" fill="#333" />
+      {/* Left Leg */}
+      <motion.g style={{ originX: "50px", originY: "120px" }} animate={leftLegAnim}>
+        <line x1="50" y1="120" x2="32" y2="158" stroke="#333" strokeWidth="3" strokeLinecap="round" />
+        <ellipse cx="29" cy="162" rx="11" ry="6" fill="#333" />
+      </motion.g>
+
+      {/* Right Leg */}
+      <motion.g style={{ originX: "50px", originY: "120px" }} animate={rightLegAnim}>
+        <line x1="50" y1="120" x2="68" y2="158" stroke="#333" strokeWidth="3" strokeLinecap="round" />
+        <ellipse cx="71" cy="162" rx="11" ry="6" fill="#333" />
+      </motion.g>
     </svg>
   )
 }
 
-export function FemaleCharacter({ className = "", style }: CharProps) {
+export function FemaleCharacter({ className = "", style, anim, role }: CharProps) {
+  const leftArmAnim = getLimbAnim(anim, role, "leftArm")
+  const rightArmAnim = getLimbAnim(anim, role, "rightArm")
+  const leftLegAnim = getLimbAnim(anim, role, "leftLeg")
+  const rightLegAnim = getLimbAnim(anim, role, "rightLeg")
   return (
     <svg
       viewBox="0 0 100 180"
@@ -125,20 +207,29 @@ export function FemaleCharacter({ className = "", style }: CharProps) {
       {/* Dress detail */}
       <path d="M42 110 Q50 105 58 110" stroke="#E0559D" strokeWidth="1.5" fill="none" />
 
-      {/* Arms */}
-      <line x1="50" y1="82" x2="24" y2="108" stroke="#333" strokeWidth="3" strokeLinecap="round" />
-      <line x1="50" y1="82" x2="76" y2="108" stroke="#333" strokeWidth="3" strokeLinecap="round" />
-      {/* Hands */}
-      <circle cx="22" cy="110" r="3.5" fill="#FFD93D" stroke="#333" strokeWidth="1.5" />
-      <circle cx="78" cy="110" r="3.5" fill="#FFD93D" stroke="#333" strokeWidth="1.5" />
+      {/* Left Arm */}
+      <motion.g style={{ originX: "50px", originY: "82px" }} animate={leftArmAnim}>
+        <line x1="50" y1="82" x2="24" y2="108" stroke="#333" strokeWidth="3" strokeLinecap="round" />
+        <circle cx="22" cy="110" r="3.5" fill="#FFD93D" stroke="#333" strokeWidth="1.5" />
+      </motion.g>
+      
+      {/* Right Arm */}
+      <motion.g style={{ originX: "50px", originY: "82px" }} animate={rightArmAnim}>
+        <line x1="50" y1="82" x2="76" y2="108" stroke="#333" strokeWidth="3" strokeLinecap="round" />
+        <circle cx="78" cy="110" r="3.5" fill="#FFD93D" stroke="#333" strokeWidth="1.5" />
+      </motion.g>
 
-      {/* Legs */}
-      <line x1="42" y1="140" x2="36" y2="160" stroke="#333" strokeWidth="3" strokeLinecap="round" />
-      <line x1="58" y1="140" x2="64" y2="160" stroke="#333" strokeWidth="3" strokeLinecap="round" />
+      {/* Left Leg */}
+      <motion.g style={{ originX: "42px", originY: "140px" }} animate={leftLegAnim}>
+        <line x1="42" y1="140" x2="36" y2="160" stroke="#333" strokeWidth="3" strokeLinecap="round" />
+        <ellipse cx="34" cy="164" rx="9" ry="5" fill="#FF69B4" stroke="#333" strokeWidth="1" />
+      </motion.g>
 
-      {/* Shoes */}
-      <ellipse cx="34" cy="164" rx="9" ry="5" fill="#FF69B4" stroke="#333" strokeWidth="1" />
-      <ellipse cx="66" cy="164" rx="9" ry="5" fill="#FF69B4" stroke="#333" strokeWidth="1" />
+      {/* Right Leg */}
+      <motion.g style={{ originX: "58px", originY: "140px" }} animate={rightLegAnim}>
+        <line x1="58" y1="140" x2="64" y2="160" stroke="#333" strokeWidth="3" strokeLinecap="round" />
+        <ellipse cx="66" cy="164" rx="9" ry="5" fill="#FF69B4" stroke="#333" strokeWidth="1" />
+      </motion.g>
 
       {/* Hair bow */}
       <path d="M72 20 L78 14 L82 22 L78 18 Z" fill="#FF69B4" stroke="#333" strokeWidth="1" />
